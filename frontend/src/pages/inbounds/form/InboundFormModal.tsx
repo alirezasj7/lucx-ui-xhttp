@@ -128,7 +128,7 @@ import { maskSubnet, suggestFreeAwgAddress } from '@/lib/awg/subnet';
 import { filterNodesForProtocol, isProtocolNodeEligible } from '@/lib/xray/node-protocol';
 import type { NodeRecord } from '@/api/queries/useNodesQuery';
 
-const PROTOCOL_OPTIONS = Object.values(Protocols).map((p) => ({ value: p, label: p }));
+const PROTOCOL_OPTIONS = [Protocols.VLESS].map((p) => ({ value: p, label: p }));
 const SHARE_ADDR_STRATEGIES = ['node', 'listen', 'custom'] as const;
 const SHARE_ADDR_HOSTNAME_RE =
   /^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$/;
@@ -229,9 +229,9 @@ function buildAddModeValues(): InboundFormValues {
     protocol: 'vless',
     settings,
     streamSettings: {
-      network: 'tcp',
+      network: 'xhttp',
       security: 'none',
-      tcpSettings: TcpStreamSettingsSchema.parse({ header: { type: 'none' } }),
+      xhttpSettings: { path: '/' + crypto.randomUUID(), mode: 'packet-up' },
     },
     sniffing: SniffingSchema.parse({}),
     port: RandomUtil.randomInteger(10000, 60000),
@@ -1166,15 +1166,7 @@ export default function InboundFormModal({
       {protocol === Protocols.SHADOWSOCKS && <ShadowsocksFields isSSWith2022={isSSWith2022} />}
 
       {protocol === Protocols.VLESS && (
-        <VlessFields
-          saving={saving}
-          selectedVlessAuth={selectedVlessAuth}
-          vlessAuthKind={vlessAuthKind}
-          network={network}
-          security={security}
-          getNewVlessEnc={getNewVlessEnc}
-          clearVlessEnc={clearVlessEnc}
-        />
+        <Alert type="info" title="VLESS · XHTTP packet-up · Vision · ML-KEM native" />
       )}
 
       {(isFallbackHost || fallbacks.length > 0) && fallbacksCard}
@@ -1270,15 +1262,7 @@ export default function InboundFormModal({
             style={{ width: '75%' }}
             value={network}
             onChange={onNetworkChange}
-            options={[
-              { value: 'tcp', label: 'RAW' },
-              { value: 'kcp', label: 'mKCP' },
-              { value: 'ws', label: 'WebSocket' },
-              { value: 'grpc', label: 'gRPC' },
-              { value: 'httpupgrade', label: 'HTTPUpgrade' },
-              { value: 'xhttp', label: 'XHTTP' },
-              ...(protocol === Protocols.VLESS ? [{ value: 'xdrive', label: 'XDRIVE' }] : []),
-            ]}
+            options={[{ value: 'xhttp', label: 'XHTTP' }]}
           />
         </Form.Item>
       )}

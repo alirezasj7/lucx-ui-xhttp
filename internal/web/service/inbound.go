@@ -1368,6 +1368,11 @@ func (s *InboundService) normalizeMtprotoXrayPort(inbound *model.Inbound, oldSet
 // then saves the inbound to the database and optionally adds it to the running Xray instance.
 // Returns the created inbound, whether Xray needs restart, and any error.
 func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, bool, error) {
+	// LUCX-HOOK: XHTTP-only edition
+	if err := prepareFrankfurt(inbound, true); err != nil {
+		return nil, false, err
+	}
+	// END LUCX-HOOK
 	defer InvalidateSubData()
 	defer TriggerCsqttMemberSync()
 	inbound.Id = 0
@@ -2161,6 +2166,11 @@ func validateUpdatedInboundClients(protocol model.Protocol, clients, existing []
 }
 
 func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, bool, error) {
+	// LUCX-HOOK: XHTTP-only edition
+	if err := prepareFrankfurt(inbound, false); err != nil {
+		return nil, false, err
+	}
+	// END LUCX-HOOK
 	defer InvalidateSubData()
 	defer TriggerCsqttMemberSync()
 	legacyShareAddr := legacyMtprotoShareAddr(inbound)

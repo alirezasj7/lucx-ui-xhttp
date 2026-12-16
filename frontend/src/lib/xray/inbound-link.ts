@@ -585,6 +585,15 @@ export function genVlessLink(input: GenVlessLinkInput): string {
   ) {
     params.set('flow', flow);
   }
+  // LUCX-HOOK: Frankfurt profile
+  if (stream.network === 'xhttp') {
+    params.set('mode', 'packet-up');
+    params.set(
+      'extra',
+      '{"scMaxEachPostBytes":24576,"scMinPostsIntervalMs":10,"xmux":{"cMaxReuseTimes":1,"hMaxRequestTimes":1,"maxConcurrency":1}}',
+    );
+  }
+  // END LUCX-HOOK
 
   pinUnsafeFingerprintForCipherSuites(params);
   const url = new URL(

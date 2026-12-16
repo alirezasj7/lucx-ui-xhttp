@@ -1587,6 +1587,12 @@ func (s *SubService) genVlessLink(inbound *model.Inbound, email string) string {
 	if len(client.Flow) > 0 && !inbound.DisableFlow && vlessFlowAllowed(streamNetwork, security, settings) {
 		params["flow"] = client.Flow
 	}
+	// LUCX-HOOK: Frankfurt profile
+	if streamNetwork == "xhttp" {
+		params["mode"] = "packet-up"
+		params["extra"] = `{"scMaxEachPostBytes":24576,"scMinPostsIntervalMs":10,"xmux":{"cMaxReuseTimes":1,"hMaxRequestTimes":1,"maxConcurrency":1}}`
+	}
+	// END LUCX-HOOK
 
 	externalProxies, _ := stream["externalProxy"].([]any)
 

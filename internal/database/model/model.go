@@ -473,6 +473,18 @@ func (i *Inbound) GenXrayInboundConfig() *xray.InboundConfig {
 		}
 	}
 	streamSettings := i.StreamSettings
+	// LUCX-HOOK: Core accepts auto, share links use packet-up.
+	if i.Protocol == VLESS {
+		var stream map[string]any
+		if json.Unmarshal([]byte(streamSettings), &stream) == nil && stream["network"] == "xhttp" {
+			if x, ok := stream["xhttpSettings"].(map[string]any); ok {
+				x["mode"] = "auto"
+				b, _ := json.Marshal(stream)
+				streamSettings = string(b)
+			}
+		}
+	}
+	// END LUCX-HOOK
 	if stripped, ok := StripInboundXhttpClientFields(streamSettings); ok {
 		streamSettings = stripped
 	}
