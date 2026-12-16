@@ -18,8 +18,8 @@ done
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
-curl -fsSL --retry 3 https://github.com/alirezasj7/lucx-ui-xhttp/releases/download/v2.0.0/x-ui -o x-ui
-echo '988f94b7cd6dda1fa17c7e642ee8253405d882335708707b2cb4ce2dfa222b2b  x-ui'|sha256sum -c -
+curl -fsSL --retry 3 https://github.com/alirezasj7/lucx-ui-xhttp/releases/download/v2.1.1/x-ui -o x-ui
+echo 'e9bc70744dacb49c0b2dd5dbea4f6ea60a402dcb2520755bdef10ea8924a2495  x-ui'|sha256sum -c -
 curl -fsSL --retry 3 https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip -o core.zip
 echo 'b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82  core.zip'|sha256sum -c -
 unzip -q core.zip xray geoip.dat

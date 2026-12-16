@@ -2,6 +2,12 @@
 
 Fork of [AlexeyLCP/lucx-ui](https://github.com/AlexeyLCP/lucx-ui) at 3dbff05. This edition keeps the LucX dashboard, accounts, traffic counters, quotas, expiry, QR codes, subscriptions and Xray routing. New inbounds use VLESS XHTTP packet-up, native ML-KEM and Vision. Only Xray is installed as a proxy core. Shared upstream code still includes other protocol types.
 
+## Single-server edition 2.1.1
+
+The menu retains the dashboard, inbounds, clients, groups, outbounds, routing and panel settings. The separate Nodes, Hosts, Sponsors, API Docs, Scanner Guard, Clean IP, plugins and tunnel pages are omitted. Read access for node and host lists remains available to local inbound and QR forms. The build skips the remote heartbeat, remote traffic sync, scanner refresh and unused sidecar jobs. The shared Xray editor is still available to routing and outbound controls.
+
+Use this edition for local XHTTP only. Do not replace a multi-node installation or an installation relying on scanner rules or sidecar services with this build.
+
 ## Fresh Debian 13 amd64 server
 
 Replace 192.0.2.1 with the public IPv4 address. Run as root on a clean system with systemd.
