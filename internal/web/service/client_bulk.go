@@ -1345,6 +1345,9 @@ func (s *ClientService) bulkCreate(inboundSvc *InboundService, payloads []Client
 	seenSubID := make(map[string]string, len(payloads))
 
 	for i := range payloads {
+		// LUCX-HOOK: Frankfurt Vision
+		payloads[i].Client.Flow = "xtls-rprx-vision"
+		// END LUCX-HOOK
 		client := payloads[i].Client
 		email := strings.TrimSpace(client.Email)
 		if email == "" {

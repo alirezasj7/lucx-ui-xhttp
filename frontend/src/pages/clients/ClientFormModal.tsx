@@ -158,7 +158,7 @@ const EMPTY: Values = {
   uuid: '',
   password: '',
   auth: '',
-  flow: '',
+  flow: 'xtls-rprx-vision',
   security: 'auto',
   clientHostRuleIds: [],
   reverseTag: '',

@@ -208,6 +208,9 @@ func (s *ClientService) Create(inboundSvc *InboundService, payload *ClientCreate
 	}
 	// A repeated id adds nothing but another copy of the client held through the fan-out.
 	payload.InboundIds = uniqueInts(payload.InboundIds)
+	// LUCX-HOOK: Frankfurt Vision
+	payload.Client.Flow = "xtls-rprx-vision"
+	// END LUCX-HOOK
 	client := payload.Client
 	if strings.TrimSpace(client.Email) == "" {
 		return false, common.NewError("client email is required")
@@ -718,6 +721,10 @@ func applyShadowsocksClientMethod(clients []any, settings map[string]any) {
 }
 
 func (s *ClientService) Update(inboundSvc *InboundService, id int, updated model.Client, limitHwid int, inboundFilter ...int) (bool, error) {
+	// LUCX-HOOK: Frankfurt Vision
+	updated.Flow = "xtls-rprx-vision"
+	// END LUCX-HOOK
+
 	return s.update(inboundSvc, id, updated, limitHwid, false, inboundFilter)
 }
 

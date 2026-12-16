@@ -1568,7 +1568,9 @@ export default function InboundFormModal({
                           children: streamTab,
                           forceRender: true,
                         },
-                        ...(protocol !== Protocols.WIREGUARD && protocol !== Protocols.TUNNEL
+                        ...(protocol !== Protocols.VLESS &&
+                        protocol !== Protocols.WIREGUARD &&
+                        protocol !== Protocols.TUNNEL
                           ? [
                               {
                                 key: 'security',

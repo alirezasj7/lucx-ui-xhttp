@@ -936,6 +936,12 @@ func (s *SubJsonService) streamData(stream string, clientKey string) map[string]
 			if v, _ := xhttp["scMinPostsIntervalMs"].(string); v == "" || v == "30" {
 				delete(xhttp, "scMinPostsIntervalMs")
 			}
+			// LUCX-HOOK: match Frankfurt URI and QR
+			xhttp["mode"] = "packet-up"
+			xhttp["scMaxEachPostBytes"] = 24576
+			xhttp["scMinPostsIntervalMs"] = 10
+			xhttp["xmux"] = map[string]any{"cMaxReuseTimes": 1, "hMaxRequestTimes": 1, "maxConcurrency": 1}
+			// END LUCX-HOOK
 		}
 	}
 	return streamSettings

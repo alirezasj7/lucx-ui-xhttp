@@ -68,7 +68,7 @@ const EMPTY: ClientBulkAddFormValues = {
   subId: '',
   group: '',
   comment: '',
-  flow: '',
+  flow: 'xtls-rprx-vision',
   limitIp: 0,
   limitHwid: 0,
   totalGB: 0,
