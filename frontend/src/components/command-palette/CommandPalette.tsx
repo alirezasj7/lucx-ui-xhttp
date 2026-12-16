@@ -6,18 +6,12 @@ import { ConfigProvider, Tag, Tooltip, message } from 'antd';
 import {
   ApartmentOutlined,
   CheckCircleFilled,
-  ClockCircleOutlined,
   CloseCircleFilled,
   CloudServerOutlined,
-  ClusterOutlined,
   CodeOutlined,
   CopyOutlined,
-  DashboardOutlined,
-  DatabaseOutlined,
   DesktopOutlined,
   DiscordOutlined,
-  ExportOutlined,
-  FileTextOutlined,
   ImportOutlined,
   LoadingOutlined,
   MailOutlined,
@@ -28,9 +22,7 @@ import {
   SearchOutlined,
   SettingOutlined,
   SunOutlined,
-  SwapOutlined,
   TelegramFilled,
-  ToolOutlined,
 } from '@ant-design/icons';
 
 import { ClipboardManager, HttpUtil, SizeFormatter } from '@/utils';

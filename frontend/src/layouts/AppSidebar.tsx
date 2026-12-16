@@ -15,7 +15,6 @@ import {
   DiscordOutlined,
   ExportOutlined,
   GithubOutlined,
-  HeartOutlined,
   LogoutOutlined,
   MailOutlined,
   MenuOutlined,
@@ -24,7 +23,6 @@ import {
   MoonOutlined,
   PushpinFilled,
   PushpinOutlined,
-  ReadOutlined,
   SafetyOutlined,
   SearchOutlined,
   SettingOutlined,
@@ -44,11 +42,9 @@ import { PANEL_ROUTES } from '@/routes/panelRoutes';
 import './AppSidebar.css';
 
 // LUCX-HOOK: point sidebar links at the LucX-UI fork, not upstream.
-const DONATE_URL = 'https://yoomoney.ru/to/41001989176429';
 // The palette listens for Ctrl as well as Cmd, so the chip must not show a
 // Mac glyph to the Linux and Windows operators who are most of this panel's.
 const SHORTCUT_MODIFIER = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? '⌘' : 'Ctrl';
-const DOCS_URL = 'https://github.com/AlexeyLCP/lucx-ui#readme';
 const REPO_URL = 'https://github.com/AlexeyLCP/lucx-ui';
 const TG_URL = 'https://t.me/Lucx_soft';
 // END LUCX-HOOK
@@ -61,36 +57,6 @@ const SIDER_WIDTH = 220;
 const SIDEBAR_PINNED_KEY = 'sidebar-pinned';
 
 let hoveredAcrossRemounts = false;
-
-function DonateButton({ ariaLabel }: { ariaLabel: string }) {
-  return (
-    <a
-      href={DONATE_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="sidebar-donate"
-      aria-label={ariaLabel}
-      title={ariaLabel}
-    >
-      <HeartOutlined aria-hidden />
-    </a>
-  );
-}
-
-function DocsButton({ ariaLabel }: { ariaLabel: string }) {
-  return (
-    <a
-      href={DOCS_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="sidebar-docs"
-      aria-label={ariaLabel}
-      title={ariaLabel}
-    >
-      <ReadOutlined aria-hidden />
-    </a>
-  );
-}
 
 function VersionBadge({ version, collapsed }: { version: string; collapsed?: boolean }) {
   if (!version) return null;

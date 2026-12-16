@@ -51,7 +51,6 @@ import {
   createMasqueTlsSettingsWithDefaultCert,
 } from '@/lib/xray/inbound-tls-defaults';
 import { MASQUE_DEFAULT_PATH } from '@/schemas/protocols/stream/masque';
-import { VLESS_AUTH_LABEL_KEYS, vlessEncryptionAuthKind } from '@/lib/xray/vless-encryption';
 import { SniffingSchema } from '@/schemas/primitives/sniffing';
 import { TcpStreamSettingsSchema } from '@/schemas/protocols/stream/tcp';
 import { KcpStreamSettingsSchema } from '@/schemas/protocols/stream/kcp';
@@ -104,7 +103,6 @@ import {
   TuicFields,
   TunFields,
   TunnelFields,
-  VlessFields,
   WireguardFields,
 } from './protocols';
 import {
@@ -359,7 +357,6 @@ export default function InboundFormModal({
    */
   const nodeShareOptionAvailable = selectableNodes.length > 0 && isNodeEligible;
   const vlessDecryption = useWatch({ control, name: 'settings.decryption' }) ?? '';
-  const vlessEncryption = useWatch({ control, name: 'settings.encryption' }) ?? '';
   const ssMethod = useWatch({ control, name: 'settings.method' });
   const isSSWith2022 = isSS2022({
     protocol,
@@ -491,56 +488,6 @@ export default function InboundFormModal({
       setV(`settings.server.${field}`, value);
     }
   };
-
-  const matchesVlessAuth = (
-    block: { id?: string; label?: string } | undefined | null,
-    authId: string,
-  ) => {
-    if (block?.id === authId) return true;
-    const label = (block?.label || '').toLowerCase().replace(/[-_\s]/g, '');
-    if (authId === 'mlkem768')
-      return label.includes('mlkem768') && !label.includes('xorpub') && !label.includes('random');
-    if (authId === 'x25519')
-      return label.includes('x25519') && !label.includes('xorpub') && !label.includes('random');
-    if (authId === 'mlkem768_xorpub') return label.includes('mlkem768') && label.includes('xorpub');
-    if (authId === 'mlkem768_random') return label.includes('mlkem768') && label.includes('random');
-    if (authId === 'x25519_xorpub') return label.includes('x25519') && label.includes('xorpub');
-    if (authId === 'x25519_random') return label.includes('x25519') && label.includes('random');
-    return false;
-  };
-
-  const getNewVlessEnc = async (authId: string) => {
-    if (!authId) return;
-    setSaving(true);
-    try {
-      const msg = await HttpUtil.get('/panel/api/server/getNewVlessEnc');
-      if (!msg?.success) return;
-      const obj = msg.obj as {
-        auths?: { decryption: string; encryption: string; label?: string; id?: string }[];
-      };
-      const block = (obj.auths || []).find((a) => matchesVlessAuth(a, authId));
-      if (!block) return;
-      setV('settings.decryption', block.decryption);
-      setV('settings.encryption', block.encryption);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const clearVlessEnc = () => {
-    setV('settings.decryption', 'none');
-    setV('settings.encryption', 'none');
-  };
-
-  const vlessAuthKind = vlessEncryptionAuthKind(
-    typeof vlessEncryption === 'string' ? vlessEncryption : '',
-  );
-  const selectedVlessAuth = (() => {
-    const enc = typeof vlessEncryption === 'string' ? vlessEncryption : '';
-    if (!enc || enc === 'none') return 'None';
-    if (!vlessAuthKind) return t('pages.inbounds.vlessAuthCustom');
-    return t(VLESS_AUTH_LABEL_KEYS[vlessAuthKind]);
-  })();
 
   useEffect(() => {
     if (!open) return;
@@ -913,15 +860,7 @@ export default function InboundFormModal({
                   setV('settings.backend', value === 'tproxy-zig' ? 'mtproto-zig' : 'legacy');
                 }
               }}
-              options={PROTOCOL_OPTIONS.flatMap(
-                (p) =>
-                  p.value === 'tproxy'
-                    ? [
-                        { value: 'tproxy', label: 'Telegram WEB proxy Legacy' },
-                        { value: 'tproxy-zig', label: 'Telegram WEB proxy MTProto Zig' },
-                      ]
-                    : [p], // LUCX-HOOK: raw labels keep the screen-reader contract (name === value)
-              )}
+              options={PROTOCOL_OPTIONS}
             />
           </Form.Item>
         )}
