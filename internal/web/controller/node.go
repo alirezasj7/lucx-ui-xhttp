@@ -27,26 +27,9 @@ func NewNodeController(g *gin.RouterGroup) *NodeController {
 }
 
 func (a *NodeController) initRouter(g *gin.RouterGroup) {
+	// LUCX-HOOK: retain only the reads needed by local inbound and share forms.
 	g.GET("/list", a.list)
-	g.GET("/get/:id", a.get)
-	g.GET("/webCert/:id", a.webCert)
-
-	g.POST("/add", a.add)
-	g.POST("/update/:id", a.update)
-	g.POST("/del/:id", a.del)
-	g.POST("/setEnable/:id", a.setEnable)
-
-	g.POST("/test", a.test)
-	g.POST("/certFingerprint", a.certFingerprint)
-	g.POST("/inbounds", a.inbounds)
-	g.POST("/probe/:id", a.probe)
-	g.POST("/updatePanel", a.updatePanel)
-	g.POST("/restartXray/:id", a.restartXray)
-	g.POST("/restartPanel/:id", a.restartPanel)
-	g.GET("/history/:id/:metric/:bucket", a.history)
-	g.POST("/mtls/ca", a.mtlsCa)
-	g.POST("/mtls/trustCA", a.setMtlsTrustCA)
-	g.POST("/mtls/reloadClient", a.reloadMtlsClient)
+	// END LUCX-HOOK
 }
 
 // reloadMtlsClient validates the credential currently stored by the master and

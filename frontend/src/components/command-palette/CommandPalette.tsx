@@ -77,34 +77,9 @@ export const PALETTE_KEYWORDS: Record<string, string[]> = {
   ],
   '/clients': ['clients', 'users', 'sub', 'traffic', 'quota'],
   '/groups': ['groups', 'tags', 'batch'],
-  '/nodes': ['nodes', 'servers', 'cluster', 'remote nodes'],
-  '/hosts': ['hosts', 'sni', 'domains'],
   '/outbound': ['outbounds', 'freedom', 'blackhole', 'socks', 'http', 'warp', 'nord', 'pia'],
   '/routing': ['routing', 'rules', 'geoip', 'geosite', 'direct', 'block'],
-  // LUCX-HOOK: lucx pages
-  '/plugins': ['plugins', 'plugin manager', 'sidecar plugins', 'extension'],
-  '/tunnels': [
-    'tunnels',
-    'sidecars',
-    'naive',
-    'olcrtc',
-    'csqtt',
-    'qwdtt',
-    'masterdns',
-    'aivpn',
-    'openflux',
-    'trusttunnel',
-  ],
-  '/masking': ['masking', 'tproxy', 'cover', 'webproxy', 'sni'],
-  // LUCX-HOOK: scanner guard palette entry
-  '/scanguard': ['scanner', 'guard', 'scanguard', 'ipset', 'rkn', 'blocklist'],
-  // LUCX-HOOK: clean-ip palette entry
-  '/cleanip': ['clean ip', 'cleanip', 'cloudflare', 'edge', 'cf', 'latency'],
-  // END LUCX-HOOK
   '/settings': ['settings', 'config', 'port', 'password', 'ssl', 'telegram'],
-  '/xray': ['xray', 'templates', 'balancer', 'dns'],
-  '/api-docs': ['api', 'api docs', 'swagger', 'rest api', 'endpoints'],
-  '/sponsors': ['sponsors', 'sponsor', 'partners'],
 };
 
 export default function CommandPalette() {
@@ -380,7 +355,7 @@ export default function CommandPalette() {
       });
     });
 
-    const pages = PANEL_ROUTES.map((route) => ({
+    const pages = PANEL_ROUTES.filter((r) => r.path !== '/xray').map((route) => ({
       path: route.path,
       title: t(route.titleKey),
       keywords: PALETTE_KEYWORDS[route.path] ?? [],
@@ -459,77 +434,6 @@ export default function CommandPalette() {
         subtitle: t('pages.settings.subBalancers.menu'),
         keywords: ['balancers', 'sub balancers', 'balancer nodes'],
         icon: <ApartmentOutlined aria-hidden />,
-      },
-      {
-        path: '/xray#basic',
-        title: `${t('menu.xray')} · ${t('pages.xray.basicTemplate')}`,
-        subtitle: t('pages.xray.basicTemplate'),
-        keywords: ['basics', 'freedom strategy', 'happy eyeballs', 'torrent', 'connection'],
-        icon: <ToolOutlined aria-hidden />,
-      },
-      {
-        path: '/xray#basic',
-        title: `${t('menu.xray')} · ${t('pages.xray.metricsListen')}`,
-        subtitle: t('pages.xray.metricsListen'),
-        keywords: [
-          'metrics',
-          'prometheus',
-          'statistics',
-          'listen',
-          'statsInbound',
-          'statsOutbound',
-          'metrics_out',
-        ],
-        icon: <DashboardOutlined aria-hidden />,
-      },
-      {
-        path: '/xray#basic',
-        title: `${t('menu.xray')} · ${t('pages.xray.connectionLimits')}`,
-        subtitle: t('pages.xray.connectionLimits'),
-        keywords: ['limits', 'idle timeout', 'bufferSize', 'connIdle', 'timeout'],
-        icon: <ClockCircleOutlined aria-hidden />,
-      },
-      {
-        path: '/xray#basic',
-        title: `${t('menu.xray')} · ${t('pages.xray.logConfigs')}`,
-        subtitle: t('pages.xray.logConfigs'),
-        keywords: ['logs', 'access log', 'error log', 'dns log', 'mask address', 'loglevel'],
-        icon: <FileTextOutlined aria-hidden />,
-      },
-      {
-        path: '/xray#balancer',
-        title: `${t('menu.xray')} · ${t('pages.xray.Balancers')}`,
-        subtitle: t('pages.xray.Balancers'),
-        keywords: ['balancers', 'leastPing', 'roundRobin', 'fallback', 'strategy'],
-        icon: <ClusterOutlined aria-hidden />,
-      },
-      {
-        path: '/xray#dns',
-        title: `${t('menu.xray')} · DNS`,
-        subtitle: 'DNS',
-        keywords: ['dns', 'dns servers', 'hosts', 'doh', 'dot', 'cloudflare dns'],
-        icon: <DatabaseOutlined aria-hidden />,
-      },
-      {
-        path: '/xray#outbound',
-        title: `${t('menu.xray')} · ${t('pages.xray.Outbounds')}`,
-        subtitle: t('pages.xray.Outbounds'),
-        keywords: ['outbound', 'freedom', 'direct', 'proxy outbounds'],
-        icon: <ExportOutlined aria-hidden />,
-      },
-      {
-        path: '/xray#routing',
-        title: `${t('menu.xray')} · ${t('pages.xray.basicRouting')}`,
-        subtitle: t('pages.xray.basicRouting'),
-        keywords: ['routing', 'routing rules', 'geoip', 'geosite', 'block', 'direct'],
-        icon: <SwapOutlined aria-hidden />,
-      },
-      {
-        path: '/xray#advanced',
-        title: `${t('menu.xray')} · ${t('pages.xray.advancedTemplate')}`,
-        subtitle: t('pages.xray.advancedTemplate'),
-        keywords: ['advanced', 'json template', 'advanced config', 'custom json'],
-        icon: <CodeOutlined aria-hidden />,
       },
     ];
 

@@ -244,8 +244,6 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 	api.Use(middleware.ConfigEnvelopeMiddleware())
 	api.Use(middleware.CSRFMiddleware(getRemoteIp))
 
-	api.GET("/openapi.json", ServeOpenAPISpec)
-
 	// Inbounds API
 	inbounds := api.Group("/inbounds")
 	a.inboundController = NewInboundController(inbounds)
@@ -258,8 +256,6 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 	// END LUCX-HOOK
 	// LUCX-HOOK: Tunnel sidecars (NaiveProxy) — config/lifecycle/logs API.
 	// Routes live under /panel/api/tunnel/*.
-	a.tunnelController = NewTunnelController(api.Group("/tunnel"))
-	RegisterPluginRoutes(api.Group("/plugins"))
 	// END LUCX-HOOK
 	// LUCX-HOOK: LucX capability probe for multi-node deploy gating.
 	// Masters call GET /panel/api/lucx/hello on remotes to learn nodeType/features.
@@ -267,11 +263,9 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 	// END LUCX-HOOK
 	// LUCX-HOOK: Scanner guard — ipset banning of RKN scanner subnets.
 	// Routes live under /panel/api/scanguard/*.
-	_ = NewScanguardController(api.Group("/scanguard"))
 	// END LUCX-HOOK
 	// LUCX-HOOK: Clean IP — on-demand Cloudflare edge reachability scanner.
 	// Routes live under /panel/api/cleanip/*.
-	_ = NewCleanIpController(api.Group("/cleanip"))
 	// END LUCX-HOOK
 
 	clients := api.Group("/clients")
@@ -300,7 +294,6 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 	NewSubBalancerController(api)
 
 	// REALITY watch — spare targets and automatic replacement per REALITY inbound
-	NewRealityWatchController(api.Group("/realityWatch"))
 
 	// Extra routes
 	api.POST("/backuptotgbot", a.BackuptoTgbot)

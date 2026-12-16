@@ -1,7 +1,8 @@
 name: LucX XHTTP
 on:
   push:
-    branches: [main,restore-lucx]
+    branches: [main,slim-xhttp]
+    tags: ['v2.*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,3 +25,20 @@ jobs:
         with:
           name: lucx-linux-amd64
           path: x-ui
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v2.')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lucx-linux-amd64
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum x-ui > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" x-ui SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --title "LucX XHTTP $GITHUB_REF_NAME" --notes "Single-server edition with fewer dashboard pages and background jobs. Existing local XHTTP profiles, outbound management and routing are retained."

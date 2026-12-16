@@ -26,11 +26,9 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/config"
 	"github.com/mhsanaei/3x-ui/v3/internal/eventbus"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/lucx/plugin"             // LUCX-HOOK: sidecar plugins
 	"github.com/mhsanaei/3x-ui/v3/internal/lucx/tunnel"             // LUCX-HOOK: tunnel sidecars (NaiveProxy)
 	kernelwg "github.com/mhsanaei/3x-ui/v3/internal/lucx/wireguard" // LUCX-HOOK: standard kernel WireGuard
 	"github.com/mhsanaei/3x-ui/v3/internal/mtproto"
-	"github.com/mhsanaei/3x-ui/v3/internal/sub" // LUCX-HOOK: stage 3d subscription seam
 	"github.com/mhsanaei/3x-ui/v3/internal/tuic"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/cronspec"
@@ -371,49 +369,11 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 		_, _ = s.cron.AddJob(cadenceXrayTraffic, xrayTrafficJob)
 	}()
 
-	// Reconcile mtproto (mtg) sidecars and scrape their traffic
-	mtJob := job.NewMtprotoJob()
-	_, _ = s.cron.AddJob(cadenceMtproto, mtJob)
-	go mtJob.Run()
-	// LUCX-HOOK: Reconcile AWG kernel-interface sidecars and scrape their traffic
-	awgJob := job.NewAwgJob()
-	_, _ = s.cron.AddJob(cadenceAwg, awgJob)
-	go awgJob.Run()
-	kernelWGJob := job.NewKernelWireguardJob()
-	_, _ = s.cron.AddJob(cadenceAwg, kernelWGJob)
-	go kernelWGJob.Run()
-	// END LUCX-HOOK
-	// LUCX-HOOK: Reconcile tunnel sidecars (NaiveProxy caddy) and revive crashes
-	tunnelJob := job.NewTunnelJob()
-	_, _ = s.cron.AddJob(cadenceTunnel, tunnelJob)
-	go tunnelJob.Run()
-	// END LUCX-HOOK
-	// LUCX-HOOK: Scanner guard — re-ensure ipset INPUT rules (they die with
-	// iptables flush / reboot) and refresh the blocklists on cadence.
-	scanguardJob := job.NewScanguardJob()
-	_, _ = s.cron.AddJob(cadenceScanguard, scanguardJob)
-	go scanguardJob.Run()
-	// END LUCX-HOOK
-
-	// Reconcile embedded AmneziaWG interfaces; traffic rides Xray's own stats
-	amneziawgJob := job.NewAmneziaWGJob()
-	_, _ = s.cron.AddJob(cadenceAmneziaWG, amneziawgJob)
-	go amneziawgJob.Run()
-
-	tuicJob := job.NewTuicJob()
-	_, _ = s.cron.AddJob(cadenceTuic, tuicJob)
-	go tuicJob.Run()
-
 	// check client ips from log file every 10 sec
 	_, _ = s.cron.AddJob(cadenceClientIPScan, job.NewCheckClientIpJob())
 
-	_, _ = s.cron.AddJob(cadenceNodeHeartbeat, job.NewNodeHeartbeatJob())
-
-	_, _ = s.cron.AddJob(cadenceNodeTraffic, job.NewNodeTrafficSyncJob())
-
 	// Outbound subscription auto-refresh (respects per-sub updateInterval)
 	_, _ = s.cron.AddJob(cadenceOutboundSub, job.NewOutboundSubscriptionJob())
-	_, _ = s.cron.AddJob(cadenceCsqttMembers, job.NewCsqttMembersJob())
 
 	_, _ = s.cron.AddJob(cadenceReapOrphans, job.NewReapSyncOrphansJob())
 
@@ -430,7 +390,6 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	_, _ = s.cron.AddJob("@daily", job.NewLogRetentionJob())
 	// END LUCX-HOOK
 	_, _ = s.cron.AddJob("@hourly", job.NewWarpIpJob())
-	_, _ = s.cron.AddJob(cadenceRealityWatch, job.NewRealityWatchJob())
 
 	// Inbound traffic reset jobs
 	// Run every hour
@@ -713,34 +672,6 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 	service.SetEventBus(s.bus)
 	job.EventBus = s.bus
 	tgbot.EventBus = s.bus
-
-	// LUCX-HOOK: plugins declare `events` in apiVersion 1 and receive bus
-	// events over their unix socket (stage 3b).
-	plugin.SetEventBus(s.bus)
-	// LUCX-HOOK: stage 3c panel API seam — arm the token matcher, hand the
-	// plugins the loopback panel URL and the configured bot credentials.
-	plugin.LoadPanelTokens()
-	botCreds := map[string]string{}
-	if tgToken, err := s.settingService.GetTgBotToken(); err == nil && tgToken != "" {
-		botCreds["telegram"] = tgToken
-	}
-	if dcToken, err := s.settingService.GetDiscordBotToken(); err == nil && dcToken != "" {
-		botCreds["discord"] = dcToken
-	}
-	plugin.SetBotTokens(botCreds)
-	if bp, err := s.settingService.GetBasePath(); err == nil {
-		scheme := "http"
-		if certFile != "" && keyFile != "" {
-			/* The panel listener is TLS with the operator's cert (usually
-			self-signed); plugins dial the loopback back to the panel with
-			verification off for that one connection. */
-			scheme = "https"
-		}
-		plugin.SetPanelURL(fmt.Sprintf("%s://127.0.0.1:%d%s", scheme, port, bp))
-	}
-	// LUCX-HOOK: stage 3d subscription seam — plugins granted "sub":
-	// ["after"] append links after the client entries of the raw /sub body.
-	sub.SubAfterHook = plugin.SubAfterInject
 
 	// Wire xray crash callback BEFORE startTask so it's ready
 	xray.OnCrash = func(err error) {

@@ -21,20 +21,13 @@ func NewHostController(g *gin.RouterGroup) *HostController {
 }
 
 func (a *HostController) initRouter(g *gin.RouterGroup) {
+	// LUCX-HOOK: retain only the reads needed by local inbound and share forms.
 	g.GET("/list", a.list)
 	g.GET("/raw", a.raw)
 	g.GET("/get/:groupId", a.get)
 	g.GET("/byInbound/:inboundId", a.byInbound)
 	g.GET("/tags", a.tags)
-
-	g.POST("/add", a.add)
-	g.POST("/update/:groupId", a.update)
-	g.POST("/del/:groupId", a.del)
-	g.POST("/setEnable/:groupId", a.setEnable)
-	g.POST("/reorder", a.reorder)
-	g.POST("/bulk/add", a.add)
-	g.POST("/bulk/setEnable", a.bulkSetEnable)
-	g.POST("/bulk/del", a.bulkDel)
+	// END LUCX-HOOK
 }
 
 func (a *HostController) list(c *gin.Context) {
